@@ -4,17 +4,23 @@ The agents share one issue register, so each run starts from what the last one l
 
 ```mermaid
 flowchart TD
-    S[Seller dashboard<br/>daily, 7:03 AM] --> R[(Issue register)]
-    D[Daily incremental<br/>Sun to Fri, 8:41 AM] --> R
-    W[Weekly master<br/>Saturday, 7:23 AM] --> R
+    W[Weekly master<br/>Saturday, 7:23 AM] --> M[Site mapper]
+    M --> A[Shopping<br/>function, buyer journey]
+    M --> B[Trust<br/>halal, content, policies, security]
+    M --> C[Quality<br/>speed, accessibility, SEO]
+    M --> K[Market analyst]
+    S[Seller dashboard<br/>daily, 7:03 AM] --> I
+    A --> I[Issue registrar]
+    B --> I
+    C --> I
+    I --> R[(Issue register)]
+    D[Daily incremental<br/>Sun to Fri, 8:41 AM] --> I
     R --> D
-    R --> W
-    D --> N{{Anything new?}}
+    R --> P[Report builder]
+    K --> P
+    P --> N{{Anything new?}}
     N -->|no| Q[One quiet line]
-    N -->|yes| M[Short message]
-    W --> P[PDF report and score]
-    M --> H[Owner decides and fixes]
-    P --> H
+    N -->|yes| H[Owner decides<br/>and fixes]
     H --> T{{Retest with evidence}}
     T -->|still broken| R
     T -->|fixed| F[Closed]
@@ -26,12 +32,15 @@ flowchart TD
 | Step | Starts when | Who | Produces | Gate to pass |
 |---|---|---|---|---|
 | 1. Seller check | Daily, 7:03 AM | Seller dashboard | Pass or fail for each screen | Signed in, and nothing saved or submitted |
-| 2. Crawl | Daily, 8:41 AM | Daily incremental | New, changed and removed pages | One request a second at most |
-| 3. Buy | During each audit | Buyer test | A guest order, stopped before payment | The order request is blocked, and the cart ends empty |
-| 4. Retest | Open issues exist | Daily incremental | Fixed, open or reopened | Evidence and a date |
-| 5. Report | Checks finish | Daily incremental | What's new, or one quiet line | Not reported before this week |
-| 6. Audit | Saturday, 7:23 AM | Weekly master | PDF report and score | Counts in the report match the register |
-| 7. Fix | The owner reads the report | The owner | A change in the store | Retested the next day |
+| 2. Map | Each run starts | Site mapper | Every page, and what changed | One request a second at most |
+| 3. Shop | The map is ready | Store function tester, Buyer journey tester | Results for each function, and a guest order stopped before payment | The order request is blocked, and the cart ends empty |
+| 4. Check trust | The map is ready | Halal, content, policy and security agents | Findings with evidence | Halal and legal questions go to a person |
+| 5. Check quality | The map is ready | Performance, accessibility and SEO agents | Measurements and findings | Repeated and measured, not guessed |
+| 6. Record | Findings arrive | Issue registrar | New, open, fixed or reopened | Evidence and a date |
+| 7. Report | The register is updated | Report builder | A quiet line, a message or the PDF | Counts match the register |
+| 8. Fix | The owner reads it | The owner | A change in the store | Retested the next day |
+
+The daily run repeats steps 2, 3, 4 and 6 only for what changed or is still open. The market analyst joins once a week.
 
 ## When something goes wrong
 
@@ -52,7 +61,7 @@ flowchart TD
 
 ## Run it
 
-Open the repo in Claude Code and ask for an agent by name, for example *"Use daily-incremental."* The live schedule is in [`schedule.yaml`](../schedule.yaml).
+Open the repo in Claude Code and ask for an agent by name, for example *"Use policy-checker."* The live schedule is in [`schedule.yaml`](../schedule.yaml).
 
 ```bash
 python -m pytest -q

@@ -2,35 +2,61 @@
 
 # AFIA QA Agents
 
-[![tests](https://github.com/aksherman14/afia-qa-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/aksherman14/afia-qa-agents/actions/workflows/tests.yml) ![Python](https://img.shields.io/badge/Python-3.12-2447D8?logo=python&logoColor=white) ![Playwright](https://img.shields.io/badge/browser-Playwright-2447D8) ![Claude](https://img.shields.io/badge/agents-Claude-2447D8)
+[![tests](https://github.com/aksherman14/afia-qa-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/aksherman14/afia-qa-agents/actions/workflows/tests.yml) ![Python](https://img.shields.io/badge/Python-3.12-2447D8?logo=python&logoColor=white) ![Playwright](https://img.shields.io/badge/browser-Playwright-2447D8) ![Agents](https://img.shields.io/badge/AI%20agents-16-2447D8)
 
-Three scheduled AI agents that test and audit [AFIA](https://afiaon.com), a live multi-vendor marketplace: a daily check for changes, a full audit every Saturday, and a daily seller dashboard check.
+A team of **16 AI agents** that tests and audits [AFIA](https://afiaon.com), a live multi-vendor marketplace. Three scheduled runs lead the work: a daily check for changes, a daily seller check and a full audit every Saturday. 13 specialists each own one part of it.
 
-![Three agents and their schedule](.github/assets/agents.webp)
+![16 agents in five groups: scheduled leads, shopping, trust, quality, and record and report](.github/assets/agents.webp)
 
-## The agents
+## The scheduled leads
 
 | Agent | Runs (Eastern) | Role | Not allowed to | Output |
 |---|---|---|---|---|
-| [Seller dashboard](.claude/agents/seller-e2e.md) · [details](agents/seller-e2e.md) | Daily, 7:03 AM | Checks every seller screen in a signed-in browser | Type a password, or change a setting | Results for the other two agents |
+| [Seller dashboard](.claude/agents/seller-e2e.md) · [details](agents/seller-e2e.md) | Daily, 7:03 AM | Checks every seller screen in a signed-in browser | Type a password, or change a setting | Results for the other leads |
 | [Daily incremental](.claude/agents/daily-incremental.md) · [details](agents/daily-incremental.md) | Sun–Fri, 8:41 AM | Finds what changed, retests open issues, runs the buyer test | Place an order, or repeat old news | Short message, only what's new |
-| [Weekly master](.claude/agents/weekly-master.md) · [details](agents/weekly-master.md) | Saturday, 7:23 AM | Audits the whole site and resets the baseline | Hide a test that couldn't run | PDF report and score |
+| [Weekly master](.claude/agents/weekly-master.md) · [details](agents/weekly-master.md) | Saturday, 7:23 AM | Leads the full audit and resets the baseline | Hide a test that couldn't run | PDF report and score |
+
+## The specialists
+
+| Agent | Area | Job | Rule it can't break |
+|---|---|---|---|
+| [Site mapper](.claude/agents/site-mapper.md) | Discovery | Finds every page and what changed since last time. | Never open a link that changes something, such as delete or log out. |
+| [Store function tester](.claude/agents/store-function-tester.md) | Function | Tests search, filters, sorting, forms and error pages. | Never submit a form that reaches a real person. |
+| [Buyer journey tester](.claude/agents/buyer-journey-tester.md) | Buyer experience | Shops as a guest from first page to the payment step. | Stop at the payment step. An order request must be blocked. |
+| [Halal integrity checker](.claude/agents/halal-integrity-checker.md) | Halal integrity | Compares halal claims with the ingredients and certificates shown. | Never rule that a product is halal or haram. A qualified person decides. |
+| [Content editor](.claude/agents/content-editor.md) | Content | Checks spelling, contradictions, placeholders and outdated text. | Never invent a product fact to fill a gap. |
+| [Policy checker](.claude/agents/policy-checker.md) | Policies | Compares written policies with how the store behaves. | Never give legal advice or write a legal conclusion. |
+| [Security hygiene checker](.claude/agents/security-hygiene-checker.md) | Security hygiene | Runs the ten groups of passive security checks. | Passive GET and HEAD requests only. No payloads, guessing or exploitation. |
+| [Performance tester](.claude/agents/performance-tester.md) | Performance | Measures speed and page errors on a phone. | Never load-test the live store. |
+| [Accessibility tester](.claude/agents/accessibility-tester.md) | Accessibility | Checks contrast, labels, keyboard use and touch size. | Never claim full compliance from automated checks alone. |
+| [SEO checker](.claude/agents/seo-checker.md) | SEO | Checks titles, structured data, redirects and indexing. | Never suggest hidden text, fake reviews or copied content. |
+| [Market analyst](.claude/agents/market-analyst.md) | Market | Tracks comparable marketplaces and researches feature ideas. | Use public pages only, and never create an account to look inside. |
+| [Issue registrar](.claude/agents/issue-registrar.md) | Tracking and retests | Keeps one record for every issue, and retests what was fixed. | Never close an issue because it "looks fine". |
+| [Report builder](.claude/agents/report-builder.md) | Reporting | Turns the register into the daily message or weekly PDF. | Never soften, hide or round away a bad result. |
+
+Every area has been part of the weekly audit since November 2026. On December 22, 2026 each one got its own agent file, so it can also run alone, for example only the policy check after a policy change.
 
 ## The production run
 
 ```mermaid
 flowchart TD
-    S[Seller dashboard<br/>daily, 7:03 AM] --> R[(Issue register)]
-    D[Daily incremental<br/>Sun to Fri, 8:41 AM] --> R
-    W[Weekly master<br/>Saturday, 7:23 AM] --> R
+    W[Weekly master<br/>Saturday, 7:23 AM] --> M[Site mapper]
+    M --> A[Shopping<br/>function, buyer journey]
+    M --> B[Trust<br/>halal, content, policies, security]
+    M --> C[Quality<br/>speed, accessibility, SEO]
+    M --> K[Market analyst]
+    S[Seller dashboard<br/>daily, 7:03 AM] --> I
+    A --> I[Issue registrar]
+    B --> I
+    C --> I
+    I --> R[(Issue register)]
+    D[Daily incremental<br/>Sun to Fri, 8:41 AM] --> I
     R --> D
-    R --> W
-    D --> N{{Anything new?}}
+    R --> P[Report builder]
+    K --> P
+    P --> N{{Anything new?}}
     N -->|no| Q[One quiet line]
-    N -->|yes| M[Short message]
-    W --> P[PDF report and score]
-    M --> H[Owner decides and fixes]
-    P --> H
+    N -->|yes| H[Owner decides<br/>and fixes]
     H --> T{{Retest with evidence}}
     T -->|still broken| R
     T -->|fixed| F[Closed]
@@ -75,7 +101,8 @@ Open findings are kept private. The score is the agents' own measure, not an out
 
 | Path | What it holds |
 |---|---|
-| [`agents/`](agents) | Instructions for each agent |
+| [`.claude/agents/`](.claude/agents) | All the agents, ready to run |
+| [`agents/`](agents) | Longer instructions for the three scheduled leads |
 | [`spec/`](spec) | Audit scope, safety rules, security checks, severity levels |
 | [`schedule.yaml`](schedule.yaml) | When and where each agent runs |
 | [`afia_qa/buyer_e2e.py`](afia_qa/buyer_e2e.py) | Guest buyer test that stops before payment |

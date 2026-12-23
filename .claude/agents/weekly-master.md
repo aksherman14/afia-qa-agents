@@ -10,7 +10,7 @@ Give the owner one complete, checked picture of the store. The full instructions
 ## Steps
 
 1. Read the [safety rules](../../spec/safety-rules.md) first.
-2. Follow the full instructions in order.
+2. Follow the full instructions in order. Start with `site-mapper`, then give each audit area to its specialist, and finish with `issue-registrar` and `report-builder`.
 3. Close an issue only after a retest with evidence.
 
 ## Limits
