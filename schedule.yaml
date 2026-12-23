@@ -1,0 +1,15 @@
+# The three scheduled agents. Times are America/New_York.
+timezone: America/New_York
+agents:
+  seller-e2e:
+    prompt: agents/seller-e2e.md
+    cron: "3 7 * * *"        # daily, before the others
+    runs_in: owner's signed-in browser
+  weekly-master:
+    prompt: agents/weekly-master.md
+    cron: "23 7 * * 6"       # Saturday
+    runs_in: cloud workspace
+  daily-incremental:
+    prompt: agents/daily-incremental.md
+    cron: "41 8 * * 0-5"     # Sunday to Friday
+    runs_in: cloud workspace

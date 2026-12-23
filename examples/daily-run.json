@@ -1,0 +1,18 @@
+{
+  "_note": "Made-up sample data. It does not describe a real store.",
+  "day": "2026-01-14",
+  "register": [
+    {"id": "CON-001", "severity": "P3", "title": "Category name is misspelled", "status": "OPEN", "first_seen": "2026-01-10"},
+    {"id": "UX-001", "severity": "P2", "title": "Color filter does nothing on desktop", "status": "OPEN", "first_seen": "2026-01-10"},
+    {"id": "SEO-001", "severity": "P3", "title": "Footer link redirects to the shop page", "status": "FIXED", "first_seen": "2026-01-03", "fixed": "2026-01-08"}
+  ],
+  "observed": [
+    {"id": "LEG-001", "severity": "P2", "title": "Return window differs between two policy pages"},
+    {"id": "SEO-001", "severity": "P3", "title": "Footer link redirects to the shop page"},
+    {"id": "UX-001", "severity": "P2", "title": "Color filter does nothing on desktop"}
+  ],
+  "retests": {
+    "CON-001": {"passed": true, "evidence": "Corrected on all 3 store pages"},
+    "UX-001": {"passed": false}
+  }
+}
