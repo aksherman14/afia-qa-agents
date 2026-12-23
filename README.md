@@ -4,7 +4,18 @@
 
 [![tests](https://github.com/aksherman14/afia-qa-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/aksherman14/afia-qa-agents/actions/workflows/tests.yml) ![Python](https://img.shields.io/badge/Python-3.12-2447D8?logo=python&logoColor=white) ![Playwright](https://img.shields.io/badge/browser-Playwright-2447D8) ![Agents](https://img.shields.io/badge/AI%20agents-16-2447D8)
 
-A team of **16 AI agents** that tests and audits [AFIA](https://afiaon.com), a live multi-vendor marketplace. Three scheduled runs lead the work: a daily check for changes, a daily seller check and a full audit every Saturday. 13 specialists each own one part of it.
+AI agents that test and audit [AFIA](https://afiaon.com), a live multi-vendor marketplace, the way a careful QA team would.
+
+## At a glance
+
+| | |
+|---|---|
+| **The problem** | A live store changes every day, and broken pages or wrong claims go unnoticed. |
+| **What this does** | Tests the store daily, audits all of it every Saturday, and retests every fix. |
+| **The team** | 16 agents: 3 scheduled leads and 13 specialists |
+| **What keeps it safe** | Read-only. It stops before payment, so no order is ever placed. |
+| **Who decides** | The owner. Agents only report. |
+| **Proof** | 46 issues tracked and 17 fixed in the first month. The weekly score rose from 66 to 79. |
 
 ![16 agents in five groups: scheduled leads, shopping, trust, quality, and record and report](.github/assets/agents.webp)
 
