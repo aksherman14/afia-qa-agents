@@ -6,27 +6,50 @@
 
 Three scheduled AI agents that test and audit [AFIA](https://afiaon.com), a live multi-vendor marketplace: a daily check for changes, a full audit every Saturday, and a daily seller dashboard check.
 
+![Three agents and their schedule](.github/assets/agents.webp)
+
 ## The agents
 
-| Agent | When (Eastern) | Job | Output |
-|---|---|---|---|
-| [Seller dashboard](agents/seller-e2e.md) | Daily, 7:03 AM | Checks every seller screen in a signed-in browser | Results for the other two agents |
-| [Daily incremental](agents/daily-incremental.md) | Sun–Fri, 8:41 AM | Finds what changed, retests open issues, runs the buyer test | Short message, only what's new |
-| [Weekly master](agents/weekly-master.md) | Saturday, 7:23 AM | Audits the whole site and resets the baseline | PDF report and score |
+| Agent | Runs (Eastern) | Role | Not allowed to | Output |
+|---|---|---|---|---|
+| [Seller dashboard](.claude/agents/seller-e2e.md) · [details](agents/seller-e2e.md) | Daily, 7:03 AM | Checks every seller screen in a signed-in browser | Type a password, or change a setting | Results for the other two agents |
+| [Daily incremental](.claude/agents/daily-incremental.md) · [details](agents/daily-incremental.md) | Sun–Fri, 8:41 AM | Finds what changed, retests open issues, runs the buyer test | Place an order, or repeat old news | Short message, only what's new |
+| [Weekly master](.claude/agents/weekly-master.md) · [details](agents/weekly-master.md) | Saturday, 7:23 AM | Audits the whole site and resets the baseline | Hide a test that couldn't run | PDF report and score |
+
+## The production run
 
 ```mermaid
 flowchart TD
-    S[Seller dashboard agent] --> R[(Issue register)]
-    D[Daily incremental agent] --> R
-    W[Weekly master agent] --> R
+    S[Seller dashboard<br/>daily, 7:03 AM] --> R[(Issue register)]
+    D[Daily incremental<br/>Sun to Fri, 8:41 AM] --> R
+    W[Weekly master<br/>Saturday, 7:23 AM] --> R
     R --> D
     R --> W
-    D --> M[Short message:<br/>new, fixed, reopened]
+    D --> N{{Anything new?}}
+    N -->|no| Q[One quiet line]
+    N -->|yes| M[Short message]
     W --> P[PDF report and score]
     M --> H[Owner decides and fixes]
     P --> H
-    H -->|retest with evidence| D
+    H --> T{{Retest with evidence}}
+    T -->|still broken| R
+    T -->|fixed| F[Closed]
+    F -->|comes back| R
 ```
+
+### The life of an issue
+
+```mermaid
+stateDiagram-v2
+    [*] --> OPEN: found and confirmed
+    OPEN --> FIXED: retest with evidence
+    FIXED --> REOPENED: problem returns
+    REOPENED --> FIXED: retest with evidence
+    OPEN --> ACCEPTED_RISK: owner accepts it
+    ACCEPTED_RISK --> OPEN: owner changes their mind
+```
+
+[Every step, gate and failure in detail](docs/workflow.md)
 
 ## Results in the first month
 
